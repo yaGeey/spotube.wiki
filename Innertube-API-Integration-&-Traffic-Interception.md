@@ -1,11 +1,11 @@
-### READ BEFORE:
+### READ BEFORE
 
 - AI generated, but reviewed by me.
 - While it may not be 100% accurate, I have attempted to verify all the details.
 - The original implementation is from the [googlevideo official example](https://github.com/LuanRT/googlevideo/tree/main/examples/sabr-shaka-example). Everything written here explains the modifications made to make it work in an Electron app.
 - Almost everything here relates to `electron/main` file
 
-### YouTube Internal API Integration & Traffic Interception
+### Innertube API Integration & Traffic Interception
 
 This application implements a custom networking layer within the Electron Main Process to integrate the native YouTube client (via `youtubei.js` and `shaka-player`) while simultaneously supporting standard YouTube IFrames. The system bypasses Google's BotGuard fingerprinting and CORS restrictions through the following architectural decisions:
 
