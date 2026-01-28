@@ -1,3 +1,5 @@
+**The original implementation is from the [googlevideo official example](https://github.com/LuanRT/googlevideo/tree/main/examples/sabr-shaka-example) and [bg-utils example](https://github.com/LuanRT/BgUtils/blob/main/examples/node/innertube-challenge-fetcher-example.ts). Everything written here explains the modifications made to make it work in an Electron app.
+
 ### Make Innertube work in Elecron app
 
 Libraries (or tools like yt-dlp) that allow users to access Google's YouYube**i** API endpoint (Innertube) are written by reverse engeeniring it. It's always an arms race. Clients always need to provide fake headers to mimic making a request from official YouTube page. In a browser, we use extensions as bridge for this, but in an Electron app we can manupulate headers (and the browser environment in general) natively with `onBeforeSendHeaders`.
