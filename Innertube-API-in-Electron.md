@@ -1,0 +1,11 @@
+### Make Innertube work in Elecron app
+
+Libraries (or tools like yt-dlp) that allow users to access Google's YouYube**i** API endpoint (Innertube) are written by reverse engeeniring it. It's always an arms race. Clients always need to provide fake headers to mimic making a request from official YouTube page. In a browser, we use extensions as bridge for this, but in an Electron app we can manupulate headers (and the browser environment in general) natively with `onBeforeSendHeaders`.
+As of Jan 28, 2026, Google deprecated the old-new way of generating POToken - the BotGuard `Create` endpoint. Now, the only solution to use SABR is to get a token via `await innertube.getAttestationChallenge('ENGAGEMENT_TYPE_UNBOUND')` ([example](https://github.com/LuanRT/BgUtils/blob/main/examples/node/innertube-challenge-fetcher-example.ts)).
+The `Create` endpoint was a general, low-security check. It verified basic browser behavior (User-Agent, simple JS execution). On the other hand, the new `UNBOUND` is a high-integrity check that runs heurisctis to scan for inconsistencies in the JS engine. This caused issues in the `renderer` process because Electron leaves fingerprints regarding its nature, even if we attempt to clear everything. To prevent detection, all BotGuard-related code was moved to the main process, essentially implementing a full copy of the example code with a clear virtual browser made by JSDOM (I used 21.1.0 version - the last supporting CJM (Vite complitation target))
+
+Now it works!
+
+### YouTube's IFrame and InnertubeAPI simultaneously
+
+To circumvent BotGuard "Soft Fails," the Electron environment mimics a standard browser by disabling the `AutomationControlled` flag and injecting `sec-ch-ua` headers. A split-horizon Origin strategy via `onBeforeSendHeaders` rewrites the Origin to `youtube.com` for video streams (avoiding 403 errors) while preserving localhost for BotGuard to prevent payload verification failures. The `onHeadersReceived` interceptor relaxes CORS for custom client traffic (`c=WEB`) while bypassing standard IFrame requests (`WEB_EMBEDDED_PLAYER)` to ensure compatibility. Additionally, the internal fetch adapter is patched to enforce `credentials: 'include'` for session cookies and preserve POST bodies during serialization.
